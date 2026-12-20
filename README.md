@@ -13,7 +13,8 @@
 | 🚗 **دروس الركن** | رسم علوي لسيارة تركن بالرجوع/للأمام/موازي، الخطأ الشائع ثم الإرجاع ثم الطريقة الصحيحة خطوة بخطوة مع المقود وناقل الحركة |
 
 ## ✨ المزايا
-- **بدون إنترنت 100%**: التطبيق لا يطلب إذن الإنترنت أصلًا. السكربت والرسم والصوت والموسيقى والترميز كلها على الهاتف.
+- **يُصنع على الهاتف**: السكربت والرسم والموسيقى والترميز كلها على الهاتف بدون إنترنت.
+- **صوت احترافي (أونلاين)**: ElevenLabs أو Google Cloud أو Azure بمفتاحك الخاص (يُحفظ مشفّرًا على الجهاز)، وصوت الهاتف احتياطي تلقائي.
 - **أي موضوع تكتبه** (عربي أو إنجليزي): مولّد سكربت محلي يختار القالب والمكان والشخصيات والمؤثرات حسب كلمات الموضوع، و«نسخة أخرى» تعطيك سكربتًا مختلفًا لنفس الموضوع.
 - **مواضيع جاهزة**: 16 فكرة كوميدية، 24 فكرة مالية من بنك الأفكار، 8 دروس ركن، بالإضافة إلى الأمثلة الأصلية للمهارات.
 - **عربي كامل**: واجهة عربية RTL، نصوص الفيديو بخط Cairo مع اتجاه صحيح، وتعليق صوتي عربي من محرك الهاتف (TTS) بدون إنترنت.
@@ -25,7 +26,7 @@
 
 ## 📲 التثبيت
 1. حمّل ملف APK من صفحة **Releases** أو من **Actions → آخر بناء → apks**.
-2. للتعليق الصوتي بدون إنترنت: من الإعدادات → «تثبيت بيانات الصوت» ثبّت صوت العربية/الإنجليزية مرة واحدة (Google Speech Services). بدون صوت مثبت يُصنع الفيديو بالموسيقى والمؤثرات والنصوص فقط.
+2. للصوت الاحترافي: الإعدادات → «الصوت الاحترافي» → اختر الخدمة والصق مفتاح API ثم «تجربة». للتعليق الصوتي بدون إنترنت: من الإعدادات → «تثبيت بيانات الصوت» ثبّت صوت العربية/الإنجليزية مرة واحدة (Google Speech Services). بدون صوت مثبت يُصنع الفيديو بالموسيقى والمؤثرات والنصوص فقط.
 
 ## 🛠️ البناء من المصدر
 ```bash
@@ -52,7 +53,8 @@
 
 A native Android app (Kotlin, Jetpack Compose) that makes ready-to-post vertical shorts **fully offline**, in three formats ported from three video skills: **stickman comedy skits**, **money-mindset stickman stories**, and **top-down parking tutorials**.
 
-- **No internet permission at all.** Script, drawing, voices (Android offline TTS), music/SFX (synthesized from math) and H.264/AAC encoding (MediaCodec + MediaMuxer) all run on the phone.
+- Script, drawing, music/SFX (synthesized from math) and H.264/AAC encoding (MediaCodec + MediaMuxer) all run on the phone.
+- **Studio voices (online, optional):** ElevenLabs, Google Cloud TTS or Azure Speech with your own API key (encrypted with Android Keystore); the phone's offline TTS is the automatic fallback. Only the voice-over text is sent to the chosen service.
 - **Any topic** in Arabic or English → an offline rule-based script writer picks premise, scene, cast, props, shots and SFX; "Another version" re-rolls it. Plus built-in topic banks and the original skill examples.
 - **Editor** with a live silent preview (play + scrub), structured editing per type, raw JSON, and import of skill-format JSON files.
 - **Background rendering** in a foreground service with progress notification; 1080p / 720p / fast draft.
@@ -62,7 +64,7 @@ A native Android app (Kotlin, Jetpack Compose) that makes ready-to-post vertical
 ```
 app/src/main/java/com/offlineshorts/studio/
   core/    Gfx (stage, colours, fonts incl. Arabic Cairo, text with stroke, Pillow-like shapes), Blur
-  audio/   Sfx (synthesized sound effects + music + mixer), Speech (offline TTS → PCM, cache)
+  audio/   Sfx (synthesized sound effects + music + mixer), Speech (offline TTS → PCM, cache), Cloud (ElevenLabs / Google / Azure clients + fallback)
   engine/  comedy/ (SkitDraw, SkitEngine), money/ (MoneyDraw, MoneyEngine), parking/ (Park, ParkingEngine)
   video/   Mp4Encoder (VideoEngine interface, FrameRenderer, H.264 + AAC muxing)
   gen/     Topic helpers, Comedy/Money/Parking generators, Catalog (built-in ideas, post captions)

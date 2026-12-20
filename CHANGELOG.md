@@ -1,5 +1,13 @@
 # سجل التحديثات · Changelog
 
+## 1.2.0
+- صوت احترافي أونلاين: ElevenLabs أو Google Cloud (أصوات Chirp3-HD) أو Microsoft Azure، بصوت مختلف لكل شخصية في الكوميديا.
+- Studio voices online: ElevenLabs, Google Cloud (Chirp3-HD) or Microsoft Azure, with a different voice per comedy character.
+- مفتاح API يُحفظ مشفّرًا بمفتاح Android Keystore ولا يدخل النسخ الاحتياطي.
+- API keys are encrypted with an Android Keystore key and excluded from backups.
+- إن انقطع الإنترنت أو فشلت الخدمة يُستخدم صوت الهاتف تلقائيًا مع تنبيه.
+- If the service fails or there's no internet, the phone voice is used automatically, with a notice.
+
 ## 1.1.0
 - تحسين كبير لجودة التعليق الصوتي: اختيار أفضل صوت مثبّت تلقائيًا، وتحويل صوتي عالي الدقة بدل الطريقة البسيطة التي كانت تسبب خشونة.
 - Much clearer voice-over: best installed voice picked automatically, high-quality resampling instead of linear.

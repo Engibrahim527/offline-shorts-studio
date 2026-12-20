@@ -36,7 +36,7 @@ class Strings(val lang: String) {
     val contentLang = t("لغة الفيديو", "Video language")
     val arabic = "العربية"
     val english = "English"
-    val voice = t("تعليق صوتي (صوت الهاتف بدون إنترنت)", "Voice-over (phone's offline voice)")
+    val voice = t("تعليق صوتي", "Voice-over")
     val style = t("النمط", "Style")
     val auto = t("تلقائي", "Auto")
 
@@ -106,7 +106,31 @@ class Strings(val lang: String) {
     val quality = t("الجودة", "Quality")
     val qHigh = t("عالية 1080p", "High 1080p"); val qMedium = t("متوسطة 720p", "Medium 720p"); val qDraft = t("مسودة سريعة 540p", "Fast draft 540p")
     val voiceDefault = t("التعليق الصوتي افتراضيًا", "Voice-over by default")
-    val ttsTitle = t("الأصوات بدون إنترنت", "Offline voices")
+    val ttsTitle = t("صوت الهاتف (احتياطي بدون إنترنت)", "Phone voice (offline fallback)")
+    val cloudTitle = t("الصوت الاحترافي (أونلاين)", "Studio voice (online)")
+    val cloudTip = t(
+        "أصوات بشرية بجودة استوديو. أنشئ مفتاح API من موقع الخدمة والصقه هنا؛ يُحفظ مشفّرًا على جهازك فقط. إذا انقطع الإنترنت يُستخدم صوت الهاتف تلقائيًا.",
+        "Human-like studio voices. Create an API key on the service's website and paste it here; it's stored encrypted on this phone only. Without internet the phone voice is used automatically.",
+    )
+    val cloudService = t("الخدمة", "Service")
+    val cloudDevice = t("صوت الهاتف فقط", "Phone voice only")
+    val apiKey = t("مفتاح API", "API key")
+    val saveKey = t("حفظ المفتاح", "Save key")
+    val keySaved = t("المفتاح محفوظ ✓", "Key saved ✓")
+    val keyMissing = t("لم يُحفظ مفتاح بعد", "No key saved yet")
+    val azureRegion = t("المنطقة (مثل westeurope أو uaenorth)", "Region (e.g. westeurope, eastus)")
+    val elevenModel = t("نموذج ElevenLabs", "ElevenLabs model")
+    val loadVoices = t("تحميل الأصوات", "Load voices")
+    val loading = t("جارٍ التحميل…", "Loading…")
+    fun voicesLoaded(n: Int) = t("$n صوت متاح", "$n voices available")
+    fun cloudError(e: String?) = t("تعذّر الاتصال: ${e ?: "خطأ غير معروف"}", "Couldn't connect: ${e ?: "unknown error"}")
+    fun cloudFellBack(e: String) = t("تعذّر الصوت الأونلاين ($e) فاستُخدم صوت الهاتف لبعض الجمل.", "Online voice failed ($e); the phone voice was used for some lines.")
+    fun cloudHelp(id: String) = when (id) {
+        "elevenlabs" -> t("elevenlabs.io ← Profile ← API Keys. يعمل مع العربية والإنجليزية بنفس الصوت.", "elevenlabs.io → Profile → API Keys. Every voice speaks Arabic and English.")
+        "google" -> t("console.cloud.google.com ← فعّل Text-to-Speech API ← Credentials ← API key. اختر صوت Chirp3-HD لأفضل جودة.", "console.cloud.google.com → enable Text-to-Speech API → Credentials → API key. Chirp3-HD voices sound best.")
+        "azure" -> t("portal.azure.com ← أنشئ مورد Speech ← Keys and Endpoint: انسخ Key 1 والمنطقة (Location).", "portal.azure.com → create a Speech resource → Keys and Endpoint: copy Key 1 and the Location/region.")
+        else -> ""
+    }
     val ttsCheck = t("فحص الأصوات", "Check voices")
     fun ttsCount(lang: String, n: Int) = t("${if (lang == "ar") "العربية" else "الإنجليزية"}: $n صوت", "${if (lang == "ar") "Arabic" else "English"}: $n voice(s)")
     val ttsNone = t("لا يوجد صوت بدون إنترنت لهذه اللغة. ثبّت بيانات الصوت من إعدادات تحويل النص إلى كلام (مرة واحدة)، أو اصنع الفيديو بدون تعليق.", "No offline voice for this language. Install voice data once in text-to-speech settings, or render without voice-over.")
@@ -129,8 +153,8 @@ class Strings(val lang: String) {
     val licenses = t("التراخيص", "Licenses")
     val about = t("حول التطبيق", "About")
     val aboutText = t(
-        "كل شيء يُصنع على جهازك: السكربت والرسوم والأصوات والموسيقى والترميز. لا يحتاج التطبيق إذن الإنترنت أصلًا.\nمحتوى المال عادات وليس نصيحة مالية. دروس الركن للتوعية: التزم دائمًا بقوانين المرور المحلية.",
-        "Everything is made on your phone: script, drawings, voices, music and encoding. The app has no internet permission at all.\nMoney videos are habits, not financial advice. Parking lessons are for awareness: always follow your local road rules.",
+        "كل شيء يُصنع على جهازك: السكربت والرسوم والموسيقى والترميز. الإنترنت يُستخدم فقط للصوت الاحترافي إن فعّلته، ويُرسل نص التعليق فقط إلى الخدمة التي تختارها.\nمحتوى المال عادات وليس نصيحة مالية. دروس الركن للتوعية: التزم دائمًا بقوانين المرور المحلية.",
+        "Everything is made on your phone: script, drawings, music and encoding. Internet is used only for the studio voice if you turn it on, and only the voice-over text is sent to the service you pick.\nMoney videos are habits, not financial advice. Parking lessons are for awareness: always follow your local road rules.",
     )
     val version = t("الإصدار", "Version")
 

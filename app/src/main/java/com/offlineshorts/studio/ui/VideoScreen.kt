@@ -108,6 +108,7 @@ fun VideoScreen(vm: StudioViewModel, id: String, onBack: () -> Unit, onEdit: () 
                 OutlinedButton(onClick = { RenderQueue.cancel(ctx, id) }) { Icon(Icons.Filled.Stop, null); Text(" " + s.stop) }
             } else {
                 if (job?.phase == Phase.FAILED) Text("${s.failed}: ${job.error}", color = MaterialTheme.colorScheme.error)
+                if (job?.phase == Phase.DONE && job.error != null) Text(job.error, color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
                 if (ready) {
                     Box(Modifier.fillMaxWidth(0.78f).aspectRatio(9f / 16f).align(Alignment.CenterHorizontally)) {
                         AndroidView(

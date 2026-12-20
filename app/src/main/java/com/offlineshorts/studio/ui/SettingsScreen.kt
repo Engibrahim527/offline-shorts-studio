@@ -40,6 +40,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.offlineshorts.studio.BuildConfig
 import com.offlineshorts.studio.audio.AndroidSpeech
+import com.offlineshorts.studio.audio.CloudApi
+import com.offlineshorts.studio.audio.CloudEngine
+import com.offlineshorts.studio.audio.CloudSpeech
+import com.offlineshorts.studio.audio.CloudVoice
+import com.offlineshorts.studio.audio.VoiceSpec
+import com.offlineshorts.studio.data.AppSettings
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.offlineshorts.studio.video.Quality
 import kotlinx.coroutines.launch
 import java.io.File
@@ -92,6 +99,8 @@ fun SettingsScreen(vm: StudioViewModel) {
             Switch(st.voice, { v -> vm.settings.update { it.copy(voice = v) } })
         }
 
+        CloudVoiceCard(vm, st, s)
+
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(s.ttsTitle, style = MaterialTheme.typography.titleMedium)
@@ -120,6 +129,7 @@ fun SettingsScreen(vm: StudioViewModel) {
                     OutlinedButton(onClick = {
                         File(ctx.cacheDir, AndroidSpeech.CACHE).deleteRecursively()
                         File(ctx.cacheDir, "voice-cache").deleteRecursively()
+                        File(ctx.cacheDir, CloudSpeech.CACHE).deleteRecursively()
                     }) { Text(s.clearVoiceCache) }
                 }
             }
@@ -178,5 +188,88 @@ private fun VoicePicker(lang: String, value: String, speech: AndroidSpeech, s: S
         OutlinedButton(onClick = {
             scope.launch { speech.preview(lang, value.ifBlank { null }, if (lang == "ar") s.sampleAr else s.sampleEn) }
         }) { Text(s.test) }
+    }
+}
+
+/** Online studio voice: service, encrypted API key, voice per language and a test button. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CloudVoiceCard(vm: StudioViewModel, st: AppSettings, s: Strings) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val engine = st.engine
+    var keyText by remember(engine) { mutableStateOf("") }
+    var hasKey by remember(engine) { mutableStateOf(vm.settings.apiKey(engine).isNotBlank()) }
+    var status by remember(engine) { mutableStateOf<String?>(null) }
+    val lists = remember(engine) { androidx.compose.runtime.mutableStateMapOf<String, List<CloudVoice>>() }
+
+    fun load() {
+        status = s.loading
+        scope.launch {
+            val cfg = vm.settings.cloudConfig()
+            runCatching {
+                for (l in listOf("ar", "en")) lists[l] = CloudApi.voices(cfg, l)
+            }.onSuccess { status = s.voicesLoaded(lists.values.maxOfOrNull { it.size } ?: 0) }
+                .onFailure { status = s.cloudError(it.message) }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(engine, hasKey, st.azureRegion) { if (hasKey && vm.settings.cloudConfig().ready) load() }
+
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(s.cloudTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(s.cloudTip, style = MaterialTheme.typography.bodySmall)
+            Picker(s.cloudService, engine.id, CloudEngine.entries.map { it.id }, { id ->
+                CloudEngine.of(id).let { if (it == CloudEngine.DEVICE) s.cloudDevice else it.label }
+            }) { v -> vm.settings.update { it.copy(cloud = v) } }
+            if (engine != CloudEngine.DEVICE) {
+                Text(s.cloudHelp(engine.id), style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        keyText, { keyText = it.trim() }, label = { Text(s.apiKey) }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(), modifier = Modifier.weight(1f),
+                    )
+                    OutlinedButton(enabled = keyText.isNotBlank(), onClick = {
+                        vm.settings.setApiKey(engine, keyText)
+                        keyText = ""
+                        hasKey = true
+                    }) { Text(s.saveKey) }
+                }
+                Text(if (hasKey) s.keySaved else s.keyMissing, style = MaterialTheme.typography.labelMedium)
+                if (engine == CloudEngine.AZURE) {
+                    OutlinedTextField(st.azureRegion, { v -> vm.settings.update { it.copy(azureRegion = v.trim().lowercase()) } },
+                        label = { Text(s.azureRegion) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                if (engine == CloudEngine.ELEVENLABS) {
+                    Picker(s.elevenModel, st.cloudModel, CloudApi.ELEVEN_MODELS, { it }) { v -> vm.settings.update { it.copy(cloudModel = v) } }
+                }
+                for (lang in listOf("ar", "en")) {
+                    val list = lists[lang].orEmpty()
+                    val current = st.cloudVoice(lang)
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Picker("${s.voiceFor} ${if (lang == "ar") s.arabic else s.english}", current, listOf("") + list.map { it.id },
+                            { id -> if (id.isEmpty()) s.bestVoice else list.firstOrNull { it.id == id }?.label ?: id }, Modifier.weight(1f)) { v ->
+                            vm.settings.update { it.copy(cloudVoices = it.cloudVoices + ("${it.cloud}.$lang" to v)) }
+                        }
+                        OutlinedButton(enabled = hasKey, onClick = {
+                            status = s.loading
+                            scope.launch {
+                                val cfg = vm.settings.cloudConfig()
+                                val sp = CloudSpeech(ctx.applicationContext, cfg, null, false)
+                                val pcm = sp.speak(if (lang == "ar") s.sampleAr else s.sampleEn, VoiceSpec(lang))
+                                if (pcm != null) {
+                                    status = null
+                                    CloudApi.play(pcm, 44100)
+                                } else status = s.cloudError(sp.lastError)
+                            }
+                        }) { Text(s.test) }
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(enabled = hasKey, onClick = { load() }) { Text(s.loadVoices) }
+                }
+                status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
     }
 }

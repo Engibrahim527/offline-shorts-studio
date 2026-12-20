@@ -17,6 +17,8 @@ import com.offlineshorts.studio.MainActivity
 import com.offlineshorts.studio.R
 import com.offlineshorts.studio.StudioApp
 import com.offlineshorts.studio.audio.AndroidSpeech
+import com.offlineshorts.studio.audio.CloudEngine
+import com.offlineshorts.studio.audio.CloudSpeech
 import com.offlineshorts.studio.engine.EngineOptions
 import com.offlineshorts.studio.engine.Engines
 import com.offlineshorts.studio.video.FrameRenderer
@@ -49,6 +51,8 @@ class RenderService : Service() {
     private var currentId: String? = null
     private var currentJob: Job? = null
     private var speech: AndroidSpeech? = null
+    /** Set when the online voice failed and the phone voice was used instead. */
+    private var voiceWarning: String? = null
     private var wake: PowerManager.WakeLock? = null
     private val app get() = application as StudioApp
 
@@ -119,8 +123,10 @@ class RenderService : Service() {
             update(p.title, 0f, true)
             val json = p.json()
             if (s.handle.isNotBlank() && !json.has("handle")) json.put("handle", s.handle)
-            val voice = if (p.voice) (speech ?: AndroidSpeech(this, s.preferredVoices(), s.cartoon).also { speech = it }) else null
-            val engine = Engines.prepare(p.kind, json, EngineOptions(p.lang, p.voice), voice)
+            val device = if (p.voice) (speech ?: AndroidSpeech(this, s.preferredVoices(), s.cartoon).also { speech = it }) else null
+            val cloud = if (p.voice && s.engine != CloudEngine.DEVICE) CloudSpeech(this, app.settings.cloudConfig(s), device, s.cartoon) else null
+            val engine = Engines.prepare(p.kind, json, EngineOptions(p.lang, p.voice), cloud ?: device)
+            voiceWarning = cloud?.lastError?.let { app.strings().cloudFellBack(it) }
             RenderQueue.set(RenderJob(id, Phase.ENCODING, 0f))
             var last = -1
             Mp4Encoder.encode(engine, store.video(id), s.quality) { f ->
@@ -134,7 +140,7 @@ class RenderService : Service() {
             val thumb = FrameRenderer(engine, 360, 640).render(engine.duration * 0.4)
             store.thumb(id).outputStream().use { thumb.compress(Bitmap.CompressFormat.JPEG, 88, it) }
             store.save(store.get(id)!!.copy(duration = engine.duration, renderedAt = System.currentTimeMillis()))
-            RenderQueue.set(RenderJob(id, Phase.DONE, 1f))
+            RenderQueue.set(RenderJob(id, Phase.DONE, 1f, error = voiceWarning))
             notifyDone(id, p.title)
         } catch (e: CancellationException) {
             RenderQueue.set(RenderJob(id, Phase.CANCELLED))
@@ -169,7 +175,8 @@ class RenderService : Service() {
         val n = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_render)
             .setContentTitle(app.strings().videoReady)
-            .setContentText(title)
+            .setContentText(voiceWarning?.let { "$title · $it" } ?: title)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(voiceWarning?.let { "$title\n$it" } ?: title))
             .setAutoCancel(true)
             .setContentIntent(openApp(id))
             .build()
