@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A white stickman in front of a pink play button. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF3B6B" android:pathData="M30,28 L84,54 L30,80 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M48,36 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M48,43 L48,60 M48,60 L42,72 M48,60 L54,72 M48,48 L40,56 M48,48 L57,44" />
+    <path android:fillColor="#FFD43B" android:pathData="M64,46 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
