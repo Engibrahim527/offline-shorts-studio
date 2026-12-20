@@ -23,7 +23,7 @@ android {
         // Without them the release build falls back to the debug key (fine for sideloading/testing).
         create("release") {
             val ks = System.getenv("SIGNING_KEYSTORE")
-            if (ks != null && file(ks).exists()) {
+            if (!ks.isNullOrBlank() && file(ks).exists()) {
                 storeFile = file(ks)
                 storePassword = System.getenv("SIGNING_STORE_PASSWORD")
                 keyAlias = System.getenv("SIGNING_KEY_ALIAS")
