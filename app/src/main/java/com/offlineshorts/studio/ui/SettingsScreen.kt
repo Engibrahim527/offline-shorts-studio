@@ -53,6 +53,8 @@ fun SettingsScreen(vm: StudioViewModel) {
     val scope = rememberCoroutineScope()
     var voices by remember { mutableStateOf<String?>(null) }
     var license by remember { mutableStateOf<String?>(null) }
+    val speech = remember { AndroidSpeech(ctx.applicationContext) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { speech.shutdown() } }
 
     license?.let { name ->
         val text = remember(name) { runCatching { ctx.assets.open("licenses/$name").bufferedReader().readText() }.getOrDefault("") }
@@ -91,16 +93,21 @@ fun SettingsScreen(vm: StudioViewModel) {
         }
 
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-            Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(s.ttsTitle, style = MaterialTheme.typography.titleMedium)
+                Text(s.voiceTip, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                VoicePicker("ar", st.voiceAr, speech, s) { v -> vm.settings.update { it.copy(voiceAr = v) } }
+                VoicePicker("en", st.voiceEn, speech, s) { v -> vm.settings.update { it.copy(voiceEn = v) } }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.cartoonVoices, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Switch(st.cartoon, { v -> vm.settings.update { it.copy(cartoon = v) } })
+                }
                 voices?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val sp = AndroidSpeech(ctx)
-                            val ar = sp.offlineVoices("ar").size
-                            val en = sp.offlineVoices("en").size
-                            sp.shutdown()
+                            val ar = speech.offlineVoices("ar").size
+                            val en = speech.offlineVoices("en").size
                             voices = buildString {
                                 appendLine(s.ttsCount("ar", ar))
                                 appendLine(s.ttsCount("en", en))
@@ -110,7 +117,10 @@ fun SettingsScreen(vm: StudioViewModel) {
                     }) { Text(s.ttsCheck) }
                     OutlinedButton(onClick = { open(ctx, Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }) { Text(s.ttsInstall) }
                     OutlinedButton(onClick = { open(ctx, Intent("com.android.settings.TTS_SETTINGS")) }) { Text(s.ttsSettings) }
-                    OutlinedButton(onClick = { File(ctx.cacheDir, "voice-cache").deleteRecursively() }) { Text(s.clearVoiceCache) }
+                    OutlinedButton(onClick = {
+                        File(ctx.cacheDir, AndroidSpeech.CACHE).deleteRecursively()
+                        File(ctx.cacheDir, "voice-cache").deleteRecursively()
+                    }) { Text(s.clearVoiceCache) }
                 }
             }
         }
@@ -147,5 +157,26 @@ private fun open(ctx: Context, i: Intent) {
         ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
         runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+}
+
+/** Lists the phone's offline voices for a language (best first) with a test button. */
+@Composable
+private fun VoicePicker(lang: String, value: String, speech: AndroidSpeech, s: Strings, onPick: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var list by remember { mutableStateOf<List<android.speech.tts.Voice>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(lang) { list = speech.offlineVoices(lang) }
+    val names = listOf("") + list.map { it.name }
+    fun label(n: String): String {
+        if (n.isEmpty()) return s.bestVoice
+        val v = list.firstOrNull { it.name == n } ?: return n
+        val idx = list.indexOf(v) + 1
+        return "${if (lang == "ar") s.arabic else s.english} $idx · ${s.quality(v.quality)} · ${v.locale.country}"
+    }
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        com.offlineshorts.studio.ui.Picker("${s.voiceFor} ${if (lang == "ar") s.arabic else s.english}", value, names, ::label, Modifier.weight(1f), onPick)
+        OutlinedButton(onClick = {
+            scope.launch { speech.preview(lang, value.ifBlank { null }, if (lang == "ar") s.sampleAr else s.sampleEn) }
+        }) { Text(s.test) }
     }
 }

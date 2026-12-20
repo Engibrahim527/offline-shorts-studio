@@ -88,18 +88,65 @@ object Wav {
         }
     }
 
+    /**
+     * Band-limited resampling (Kaiser-windowed sinc, 16 zero crossings each side). The plain linear
+     * interpolation used before added audible roughness when stretching 22/24 kHz TTS to 44.1 kHz.
+     */
     fun resample(x: FloatArray, from: Int, to: Int = RATE): FloatArray {
         if (from == to || x.isEmpty()) return x
         val n = (x.size.toLong() * to / from).toInt()
         val step = from.toDouble() / to
-        return FloatArray(n) {
-            val p = it * step
-            val i = p.toInt()
-            val f = (p - i).toFloat()
-            val a = x[min(i, x.size - 1)]
-            val b = x[min(i + 1, x.size - 1)]
-            a + (b - a) * f
+        val cutoff = min(1.0, to.toDouble() / from) * 0.97
+        val zc = 16
+        val half = (zc / cutoff).toInt() + 1
+        return FloatArray(n) { k ->
+            val p = k * step
+            val c = p.toInt()
+            var acc = 0.0
+            var wsum = 0.0
+            for (j in c - half + 1..c + half) {
+                if (j < 0 || j >= x.size) continue
+                val d = (p - j) * cutoff
+                val u = (p - j) / half
+                if (u <= -1.0 || u >= 1.0) continue
+                val sinc = if (abs(d) < 1e-9) 1.0 else Math.sin(Math.PI * d) / (Math.PI * d)
+                val w = KAISER[(abs(u) * (KAISER.size - 1)).toInt()]
+                val h = sinc * w
+                acc += x[j] * h
+                wsum += h
+            }
+            (if (wsum > 1e-9) acc / wsum else 0.0).toFloat()
         }
+    }
+
+    /** Kaiser window (beta 8.6) sampled on |u| in 0..1. */
+    private val KAISER: DoubleArray by lazy {
+        val beta = 8.6
+        val i0b = besselI0(beta)
+        DoubleArray(2048) { i -> val u = i / 2047.0; besselI0(beta * Math.sqrt(1 - u * u)) / i0b }
+    }
+
+    private fun besselI0(x: Double): Double {
+        var sum = 1.0
+        var term = 1.0
+        val q = x * x / 4
+        for (k in 1..30) {
+            term *= q / (k * k)
+            sum += term
+            if (term < 1e-12 * sum) break
+        }
+        return sum
+    }
+
+    /** Short fades so a trimmed clip never starts or ends with a click. */
+    fun fade(x: FloatArray, ms: Int = 12): FloatArray {
+        val n = min(x.size / 2, RATE * ms / 1000)
+        for (i in 0 until n) {
+            val g = i.toFloat() / n
+            x[i] *= g
+            x[x.size - 1 - i] *= g
+        }
+        return x
     }
 
     /** Remove leading and trailing silence below -45 dB. */
@@ -117,9 +164,23 @@ object Wav {
  * Offline text-to-speech through Android's own engine (Google TTS, Samsung TTS ...).
  * Voices that need a network connection are never used, so the app stays 100% offline.
  */
-class AndroidSpeech(private val context: Context) : VoiceProvider {
+class AndroidSpeech(
+    private val context: Context,
+    /** Voice chosen in Settings for each language ("ar" -> voice name); used for the narrator / first character. */
+    private val preferred: Map<String, String> = emptyMap(),
+    /** false = natural voices: the skills' cartoon pitch is softened so speech stays clear. */
+    private val cartoon: Boolean = false,
+) : VoiceProvider {
     private var tts: TextToSpeech? = null
-    private val cacheDir = File(context.cacheDir, "voice-cache").apply { mkdirs() }
+    private val cacheDir = File(context.cacheDir, CACHE).apply { mkdirs() }
+
+    companion object {
+        const val CACHE = "voice-cache-v2"
+
+        /** Pitch actually used: in natural mode only a light touch of the cartoon pitch is kept. */
+        fun effectivePitch(p: Float, cartoon: Boolean): Float =
+            if (cartoon) p.coerceIn(0.5f, 2f) else (1f + (p - 1f) * 0.3f).coerceIn(0.9f, 1.1f)
+    }
     private var pending: CancellableContinuation<Boolean>? = null
 
     private suspend fun engine(): TextToSpeech? {
@@ -152,7 +213,7 @@ class AndroidSpeech(private val context: Context) : VoiceProvider {
             e.voices.orEmpty().filter { v ->
                 v.locale.language == Locale(lang).language && !v.isNetworkConnectionRequired &&
                     !v.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-            }.sortedBy { it.name }
+            }.sortedWith(compareByDescending<Voice> { it.quality }.thenBy { it.latency }.thenBy { it.name })
         }.getOrDefault(emptyList())
     }
 
@@ -164,17 +225,31 @@ class AndroidSpeech(private val context: Context) : VoiceProvider {
         return r >= TextToSpeech.LANG_AVAILABLE
     }
 
+    /** Best voices first; the chosen Settings voice is moved to the front. */
+    private suspend fun ranked(lang: String): List<Voice> {
+        val all = offlineVoices(lang)
+        if (all.isEmpty()) return all
+        // Keep only the best quality tier when there are enough voices in it (legacy voices sound robotic).
+        val top = all.first().quality
+        val good = all.filter { it.quality >= top - 100 }.let { if (it.size >= 2) it else all }
+        val pref = preferred[lang]?.let { n -> all.firstOrNull { it.name == n } }
+        return if (pref != null) listOf(pref) + good.filter { it.name != pref.name } else good
+    }
+
     override suspend fun speak(text: String, spec: VoiceSpec): FloatArray? {
         if (text.isBlank()) return null
-        val key = MessageDigest.getInstance("SHA-1").digest("$text|$spec".toByteArray()).joinToString("") { "%02x".format(it) }.take(20)
+        val e = engine() ?: return null
+        val voices = ranked(spec.lang)
+        val voice = voices.firstOrNull { it.name == spec.voiceName } ?: voices.getOrNull(spec.slot % max(1, voices.size))
+        val pitch = effectivePitch(spec.pitch, cartoon)
+        val rate = spec.rate.coerceIn(0.7f, 1.4f)
+        val key = MessageDigest.getInstance("SHA-1").digest("$text|${spec.lang}|${voice?.name}|$pitch|$rate".toByteArray())
+            .joinToString("") { "%02x".format(it) }.take(24)
         val cached = File(cacheDir, "$key.pcm")
         if (cached.exists() && cached.length() > 0) return readFloats(cached)
-        val e = engine() ?: return null
-        val voices = offlineVoices(spec.lang)
-        val voice = voices.firstOrNull { it.name == spec.voiceName } ?: voices.getOrNull(spec.slot % max(1, voices.size))
         if (voice != null) e.voice = voice else e.language = Locale(spec.lang)
-        e.setPitch(spec.pitch)
-        e.setSpeechRate(spec.rate)
+        e.setPitch(pitch)
+        e.setSpeechRate(rate)
         val out = File(cacheDir, "$key.wav")
         val ok = withTimeout(60_000) {
             suspendCancellableCoroutine { cont ->
@@ -185,12 +260,23 @@ class AndroidSpeech(private val context: Context) : VoiceProvider {
         }
         pending = null
         if (!ok || !out.exists() || out.length() < 100) return null
-        val (raw, rate) = runCatching { Wav.read(out) }.getOrElse { return null }
+        val (raw, srcRate) = runCatching { Wav.read(out) }.getOrElse { return null }
         out.delete()
-        val pcm = Wav.trim(Wav.resample(raw, rate))
+        val pcm = Wav.trim(Wav.resample(raw, srcRate))
         if (pcm.isEmpty()) return null
+        Wav.fade(pcm)
         writeFloats(cached, pcm)
         return pcm
+    }
+
+    /** Speaks a sample sentence through the phone speaker (Settings "test" button). */
+    suspend fun preview(lang: String, voiceName: String?, text: String) {
+        val e = engine() ?: return
+        val v = offlineVoices(lang).firstOrNull { it.name == voiceName } ?: ranked(lang).firstOrNull()
+        if (v != null) e.voice = v else e.language = Locale(lang)
+        e.setPitch(1f)
+        e.setSpeechRate(1f)
+        e.speak(text, TextToSpeech.QUEUE_FLUSH, null, "preview")
     }
 
     fun shutdown() {

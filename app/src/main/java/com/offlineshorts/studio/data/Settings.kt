@@ -16,7 +16,17 @@ data class AppSettings(
     val quality: Quality,
     /** Speak the lines with the phone's offline voice. */
     val voice: Boolean,
-)
+    /** Exaggerated cartoon pitch for comedy characters (off = clearer, natural speech). */
+    val cartoon: Boolean = false,
+    /** Chosen offline voice name per language ("" = best available). */
+    val voiceAr: String = "",
+    val voiceEn: String = "",
+) {
+    fun preferredVoices(): Map<String, String> = buildMap {
+        if (voiceAr.isNotBlank()) put("ar", voiceAr)
+        if (voiceEn.isNotBlank()) put("en", voiceEn)
+    }
+}
 
 /** App settings in SharedPreferences, exposed as a StateFlow for the UI. */
 class SettingsStore(context: Context) {
@@ -31,12 +41,16 @@ class SettingsStore(context: Context) {
         handle = prefs.getString("handle", "")!!,
         quality = runCatching { Quality.valueOf(prefs.getString("quality", Quality.HIGH.name)!!) }.getOrDefault(Quality.HIGH),
         voice = prefs.getBoolean("voice", true),
+        cartoon = prefs.getBoolean("cartoon", false),
+        voiceAr = prefs.getString("voiceAr", "")!!,
+        voiceEn = prefs.getString("voiceEn", "")!!,
     )
 
     fun update(f: (AppSettings) -> AppSettings) {
         val s = f(_state.value)
         prefs.edit().putString("uiLang", s.uiLang).putString("contentLang", s.contentLang).putString("handle", s.handle)
-            .putString("quality", s.quality.name).putBoolean("voice", s.voice).apply()
+            .putString("quality", s.quality.name).putBoolean("voice", s.voice)
+            .putBoolean("cartoon", s.cartoon).putString("voiceAr", s.voiceAr).putString("voiceEn", s.voiceEn).apply()
         _state.value = s
     }
 }

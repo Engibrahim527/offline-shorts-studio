@@ -112,6 +112,19 @@ class Strings(val lang: String) {
     val ttsNone = t("لا يوجد صوت بدون إنترنت لهذه اللغة. ثبّت بيانات الصوت من إعدادات تحويل النص إلى كلام (مرة واحدة)، أو اصنع الفيديو بدون تعليق.", "No offline voice for this language. Install voice data once in text-to-speech settings, or render without voice-over.")
     val ttsInstall = t("تثبيت بيانات الصوت", "Install voice data")
     val ttsSettings = t("إعدادات تحويل النص إلى كلام", "Text-to-speech settings")
+    val voiceFor = t("صوت", "Voice")
+    val bestVoice = t("الأفضل تلقائيًا", "Best automatically")
+    val test = t("تجربة", "Test")
+    val sampleAr = "مرحبًا! هذا صوت التعليق في فيديوهاتك."
+    val sampleEn = "Hi! This is the voice of your videos."
+    val cartoonVoices = t("أصوات كرتونية مبالغ فيها في الكوميديا (أقل وضوحًا)", "Exaggerated cartoon voices in comedy (less clear)")
+    val voiceTip = t("اختر صوتًا بجودة «عالية جدًا» إن وُجد. يمكنك تثبيت أصوات أفضل من «تثبيت بيانات الصوت» (Google ← اللغة العربية ← تنزيل).", "Pick a \"very high\" quality voice if you have one. Install better voices from \"Install voice data\".")
+    fun quality(q: Int) = when {
+        q >= 500 -> t("جودة عالية جدًا", "very high")
+        q >= 400 -> t("جودة عالية", "high")
+        q >= 300 -> t("جودة عادية", "normal")
+        else -> t("جودة منخفضة", "low")
+    }
     val clearVoiceCache = t("مسح ذاكرة الأصوات", "Clear voice cache")
     val licenses = t("التراخيص", "Licenses")
     val about = t("حول التطبيق", "About")

@@ -119,7 +119,7 @@ class RenderService : Service() {
             update(p.title, 0f, true)
             val json = p.json()
             if (s.handle.isNotBlank() && !json.has("handle")) json.put("handle", s.handle)
-            val voice = if (p.voice) (speech ?: AndroidSpeech(this).also { speech = it }) else null
+            val voice = if (p.voice) (speech ?: AndroidSpeech(this, s.preferredVoices(), s.cartoon).also { speech = it }) else null
             val engine = Engines.prepare(p.kind, json, EngineOptions(p.lang, p.voice), voice)
             RenderQueue.set(RenderJob(id, Phase.ENCODING, 0f))
             var last = -1
