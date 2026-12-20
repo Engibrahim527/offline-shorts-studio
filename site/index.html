@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو الشورتس · Offline Shorts Studio</title>
+<meta name="description" content="تطبيق أندرويد يصنع فيديوهات شورتس جاهزة بدون إنترنت">
+<style>
+  :root { --bg:#0e0f18; --card:#171926; --line:#2a2d40; --txt:#ededf4; --mut:#a9acc2; --pink:#ff4d8d; --gold:#ffd43b; --c1:#ff8a1f; --c2:#40c057; --c3:#4dabf7; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+  main { max-width:960px; margin:auto; padding:28px 18px 60px; }
+  h1 { font-size:clamp(28px,6vw,44px); margin:8px 0 4px; line-height:1.2; }
+  h2 { margin:40px 0 12px; font-size:24px; }
+  .mut { color:var(--mut); }
+  .hero { text-align:center; }
+  .btn { display:inline-block; background:var(--pink); color:#fff; text-decoration:none; font-weight:700; padding:14px 26px; border-radius:14px; font-size:18px; margin:18px 6px 6px; }
+  .btn.alt { background:transparent; border:1px solid var(--line); color:var(--txt); font-size:15px; padding:10px 18px; }
+  .meta { font-size:14px; color:var(--mut); }
+  .preview { width:100%; border-radius:14px; margin-top:22px; border:1px solid var(--line); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .card h3 { margin:0 0 6px; }
+  .k1 { border-top:4px solid var(--c1); } .k2 { border-top:4px solid var(--c2); } .k3 { border-top:4px solid var(--c3); }
+  ul { padding-inline-start:20px; } li { margin:4px 0; }
+  ol li { margin:6px 0; }
+  #changelog h2 { font-size:19px; margin:18px 0 6px; color:var(--gold); }
+  #changelog h1 { display:none; }
+  .en { direction:ltr; text-align:left; }
+  footer { margin-top:50px; font-size:13px; color:var(--mut); text-align:center; }
+  code { background:#232637; padding:2px 6px; border-radius:6px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div style="font-size:54px">🎬</div>
+    <h1>استوديو الشورتس</h1>
+    <div class="mut">فيديوهات شورتس جاهزة لأي موضوع... بدون إنترنت إطلاقًا</div>
+    <a class="btn" id="dl" href="app-release.apk" download>⬇️ تحميل التطبيق (APK)</a><br>
+    <a class="btn alt" href="app-debug.apk" download>نسخة التطوير (debug)</a>
+    <div class="meta" id="ver">—</div>
+    <img class="preview" src="preview.png" alt="لقطات من فيديوهات التطبيق">
+  </section>
+
+  <h2>ثلاثة أنواع فيديو</h2>
+  <div class="grid">
+    <div class="card k1"><h3>😂 سكتش كوميدي</h3>شخصيات ستيك مان، حوار بأصوات كرتونية، لقطات قريبة ونكتة في النهاية.</div>
+    <div class="card k2"><h3>💰 عقلية المال</h3>نفس الراتب وعادتان مختلفتان عبر السنين: شجرة تكبر، ديون، عاصفة، ونهاية مُلهمة.</div>
+    <div class="card k3"><h3>🚗 دروس الركن</h3>رسم علوي للسيارة: الخطأ الشائع، ثم الطريقة الصحيحة خطوة بخطوة مع المقود.</div>
+  </div>
+
+  <h2>المزايا</h2>
+  <ul>
+    <li>يعمل 100% بدون إنترنت؛ التطبيق لا يطلب إذن الإنترنت أصلًا.</li>
+    <li>اكتب أي موضوع بالعربي أو الإنجليزي، أو اختر من عشرات المواضيع الجاهزة.</li>
+    <li>زر «نسخة أخرى» لسكربت مختلف لنفس الموضوع.</li>
+    <li>محرر بمعاينة حيّة وتعديل الحوار والمشاهد ولون السيارة.</li>
+    <li>صناعة في الخلفية بجودة 1080p أو 720p، ثم مشاركة وحفظ في المعرض ووصف منشور جاهز.</li>
+  </ul>
+
+  <h2>طريقة التثبيت</h2>
+  <ol>
+    <li>اضغط «تحميل التطبيق» وافتح الملف.</li>
+    <li>اسمح بالتثبيت من مصادر غير معروفة عندما يطلب الهاتف ذلك.</li>
+    <li>للتعليق الصوتي العربي: من إعدادات التطبيق ← «تثبيت بيانات الصوت» مرة واحدة.</li>
+  </ol>
+
+  <h2>سجل التحديثات</h2>
+  <div class="card" id="changelog">جارٍ التحميل...</div>
+
+  <div class="en">
+    <h2>Offline Shorts Studio</h2>
+    <p class="mut">An Android app that makes ready-to-post vertical shorts for any topic, fully offline: stickman comedy skits, money-mindset stories and top-down parking tutorials. Arabic and English, live preview editor, background rendering to MP4.</p>
+  </div>
+
+  <footer>
+    MIT License · محتوى المال عادات وليس نصيحة مالية · دروس الركن للتوعية، التزم دائمًا بقوانين المرور المحلية
+  </footer>
+</main>
+<script>
+  // Filled in by the build: version, build number, date, commit.
+  fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => {
+    document.getElementById('ver').textContent =
+      `الإصدار ${v.version} · بناء #${v.build} · ${v.date} · ${v.commit}`;
+  }).catch(() => {});
+
+  // Very small Markdown subset (## headings and - lists) for CHANGELOG.md.
+  fetch('CHANGELOG.md', { cache: 'no-store' }).then(r => r.text()).then(md => {
+    const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    let html = '', inList = false;
+    for (const line of md.split('\n')) {
+      const t = line.trim();
+      if (t.startsWith('- ')) { if (!inList) { html += '<ul>'; inList = true; } html += '<li dir="auto">' + esc(t.slice(2)) + '</li>'; continue; }
+      if (inList) { html += '</ul>'; inList = false; }
+      if (t.startsWith('## ')) html += '<h2>' + esc(t.slice(3)) + '</h2>';
+      else if (t.startsWith('# ')) html += '<h1>' + esc(t.slice(2)) + '</h1>';
+      else if (t) html += '<p dir="auto">' + esc(t) + '</p>';
+    }
+    if (inList) html += '</ul>';
+    document.getElementById('changelog').innerHTML = html;
+  }).catch(() => { document.getElementById('changelog').textContent = '—'; });
+</script>
+</body>
+</html>
