@@ -19,6 +19,8 @@ import com.offlineshorts.studio.StudioApp
 import com.offlineshorts.studio.audio.AndroidSpeech
 import com.offlineshorts.studio.audio.CloudEngine
 import com.offlineshorts.studio.audio.CloudSpeech
+import com.offlineshorts.studio.audio.AudioDecoder
+import com.offlineshorts.studio.audio.VoiceoverEngine
 import com.offlineshorts.studio.engine.EngineOptions
 import com.offlineshorts.studio.engine.Engines
 import com.offlineshorts.studio.video.FrameRenderer
@@ -123,9 +125,11 @@ class RenderService : Service() {
             update(p.title, 0f, true)
             val json = p.json()
             if (s.handle.isNotBlank() && !json.has("handle")) json.put("handle", s.handle)
-            val device = if (p.voice) (speech ?: AndroidSpeech(this, s.preferredVoices(), s.cartoon).also { speech = it }) else null
-            val cloud = if (p.voice && s.engine != CloudEngine.DEVICE) CloudSpeech(this, app.settings.cloudConfig(s), device, s.cartoon) else null
-            val engine = Engines.prepare(p.kind, json, EngineOptions(p.lang, p.voice), cloud ?: device)
+            val imported = if (store.hasVoiceover(id)) AudioDecoder.decode(store.voiceover(id)) else null
+            val device = if (p.voice && imported == null) (speech ?: AndroidSpeech(this, s.preferredVoices(), s.cartoon).also { speech = it }) else null
+            val cloud = if (device != null && s.engine != CloudEngine.DEVICE) CloudSpeech(this, app.settings.cloudConfig(s), device, s.cartoon) else null
+            val base = Engines.prepare(p.kind, json, EngineOptions(p.lang, p.voice && imported == null), cloud ?: device)
+            val engine = if (imported != null && imported.isNotEmpty()) VoiceoverEngine(base, imported) else base
             voiceWarning = cloud?.lastError?.let { app.strings().cloudFellBack(it) }
             RenderQueue.set(RenderJob(id, Phase.ENCODING, 0f))
             var last = -1

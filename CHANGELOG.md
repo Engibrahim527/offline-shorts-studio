@@ -1,6 +1,8 @@
 # سجل التحديثات · Changelog
 
 ## 1.2.0
+- زر «استيراد ملف صوت» في محرر كل فيديو: ضع تعليقًا جاهزًا (MP3/M4A/WAV من أي موقع مثل NaturalReaders) بدل الصوت المولَّد؛ الموسيقى تنخفض تحته تلقائيًا، والحركة تُبطَّأ لتناسب صوتًا أطول.
+- "Import audio file" in the editor: use a ready voice-over (MP3/M4A/WAV from any website) instead of the generated voice; music ducks under it and the animation slows to fit a longer voice.
 - صوت احترافي أونلاين: ElevenLabs أو Google Cloud (أصوات Chirp3-HD) أو Microsoft Azure، بصوت مختلف لكل شخصية في الكوميديا.
 - Studio voices online: ElevenLabs, Google Cloud (Chirp3-HD) or Microsoft Azure, with a different voice per comedy character.
 - مفتاح API يُحفظ مشفّرًا بمفتاح Android Keystore ولا يدخل النسخ الاحتياطي.

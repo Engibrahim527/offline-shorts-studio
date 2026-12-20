@@ -60,6 +60,7 @@ import com.offlineshorts.studio.gen.ComedyGenerator
 import com.offlineshorts.studio.gen.MoneyGenerator
 import com.offlineshorts.studio.gen.ParkingGenerator
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -106,6 +107,7 @@ fun EditorScreen(vm: StudioViewModel, id: String, onBack: () -> Unit, onRender: 
                 Text(s.voice, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                 Switch(p.voice, { project = p.copy(voice = it) })
             }
+            VoiceoverCard(vm, id)
             val json = remember(script) { runCatching { JSONObject(script) }.getOrNull() }
             if (json != null) when (p.kind) {
                 VideoKind.COMEDY -> ComedyEditor(json, ::edit)
@@ -259,3 +261,51 @@ private fun ParkingEditor(j: JSONObject, edit: ((JSONObject) -> Unit) -> Unit) {
         modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp), singleLine = true,
     )
 }
+
+/** Import a ready voice-over (MP3/M4A/WAV… e.g. made on a TTS website) to use instead of the generated voice. */
+@Composable
+private fun VoiceoverCard(vm: StudioViewModel, id: String) {
+    val s = LocalStrings.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val file = remember(id) { vm.store.voiceover(id) }
+    var seconds by remember(id) { mutableStateOf(if (vm.store.hasVoiceover(id)) audioSeconds(file) else null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val tmp = java.io.File(file.parentFile, "$id.tmp")
+            runCatching {
+                ctx.contentResolver.openInputStream(uri)!!.use { i -> tmp.outputStream().use { i.copyTo(it) } }
+                val sec = audioSeconds(tmp) ?: throw IllegalArgumentException()
+                tmp.renameTo(file)
+                sec
+            }.onSuccess { seconds = it; error = null }.onFailure { tmp.delete(); error = s.voiceoverBad }
+        }
+    }
+    androidx.compose.material3.Card(colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(s.voiceoverTitle, style = MaterialTheme.typography.titleSmall)
+            Text(seconds?.let { s.voiceoverOn(it) } ?: s.voiceoverTip, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { picker.launch(arrayOf("audio/*")) }) { Text(if (seconds == null) s.voiceoverImport else s.voiceoverReplace) }
+                if (seconds != null) TextButton(onClick = { file.delete(); seconds = null }) { Text(s.voiceoverRemove) }
+            }
+        }
+    }
+}
+
+/** Length of an audio file in seconds, or null if Android can't read it. */
+private fun audioSeconds(f: java.io.File): Double? = runCatching {
+    val ex = android.media.MediaExtractor()
+    try {
+        ex.setDataSource(f.absolutePath)
+        val fmt = (0 until ex.trackCount).map { ex.getTrackFormat(it) }
+            .first { it.getString(android.media.MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
+        fmt.getLong(android.media.MediaFormat.KEY_DURATION) / 1_000_000.0
+    } finally {
+        ex.release()
+    }
+}.getOrNull()

@@ -112,6 +112,19 @@ class Strings(val lang: String) {
         "أصوات بشرية بجودة استوديو. أنشئ مفتاح API من موقع الخدمة والصقه هنا؛ يُحفظ مشفّرًا على جهازك فقط. إذا انقطع الإنترنت يُستخدم صوت الهاتف تلقائيًا.",
         "Human-like studio voices. Create an API key on the service's website and paste it here; it's stored encrypted on this phone only. Without internet the phone voice is used automatically.",
     )
+    val voiceoverTitle = t("تعليق صوتي جاهز (استيراد ملف)", "Ready voice-over (import a file)")
+    val voiceoverTip = t(
+        "ولّد الصوت من أي موقع (مثل NaturalReaders) وحمّله MP3، ثم استورده هنا ليوضع على الفيديو بدل الصوت المولَّد. تأكد أن خطتك في الموقع تسمح بالنشر.",
+        "Make the voice on any website (e.g. NaturalReaders), download it as MP3 and import it here to use instead of the generated voice. Make sure your plan allows publishing.",
+    )
+    fun voiceoverOn(sec: Double) = t(
+        "✓ ملف صوتي مستورد (${"%.1f".format(sec)} ث) سيُستخدم بدل الصوت المولَّد، والموسيقى تنخفض تحته تلقائيًا. إن كان أطول من الفيديو تُبطَّأ الحركة لتناسبه.",
+        "✓ Imported audio (${"%.1f".format(sec)} s) replaces the generated voice; music ducks under it. If it's longer than the video, the animation slows to fit.",
+    )
+    val voiceoverImport = t("استيراد ملف صوت", "Import audio file")
+    val voiceoverReplace = t("تغيير الملف", "Replace file")
+    val voiceoverRemove = t("إزالة", "Remove")
+    val voiceoverBad = t("تعذّرت قراءة الملف. جرّب MP3 أو M4A أو WAV.", "Couldn't read that file. Try MP3, M4A or WAV.")
     val cloudService = t("الخدمة", "Service")
     val cloudDevice = t("صوت الهاتف فقط", "Phone voice only")
     val apiKey = t("مفتاح API", "API key")

@@ -52,6 +52,11 @@ data class Project(
 class ProjectStore(context: Context) {
     private val dir = File(context.filesDir, "projects").apply { mkdirs() }
     val videoDir = File(context.filesDir, "videos").apply { mkdirs() }
+    private val voDir = File(context.filesDir, "voiceovers").apply { mkdirs() }
+
+    /** Imported voice-over audio of a project (any format Android can decode). */
+    fun voiceover(id: String) = File(voDir, "$id.audio")
+    fun hasVoiceover(id: String) = voiceover(id).let { it.exists() && it.length() > 0 }
 
     fun video(id: String) = File(videoDir, "$id.mp4")
     fun thumb(id: String) = File(videoDir, "$id.jpg")
@@ -79,5 +84,6 @@ class ProjectStore(context: Context) {
         File(dir, "$id.json").delete()
         video(id).delete()
         thumb(id).delete()
+        voiceover(id).delete()
     }
 }
