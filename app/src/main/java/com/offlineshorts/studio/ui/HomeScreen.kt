@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,11 +39,33 @@ fun HomeScreen(vm: StudioViewModel, onKind: (VideoKind) -> Unit, onOpen: (Projec
     val projects by vm.projects.collectAsStateWithLifecycle()
     val jobs by RenderQueue.jobs.collectAsStateWithLifecycle()
     LaunchedEffect(jobs) { vm.refresh() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var update by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<com.offlineshorts.studio.data.Updates.Latest?>(null) }
+    LaunchedEffect(Unit) { update = com.offlineshorts.studio.data.Updates.check() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(Modifier.padding(top = 24.dp, bottom = 8.dp)) {
                 Text(s.appName, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
                 Text(s.tagline, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        update?.let { u ->
+            item {
+                Card(
+                    onClick = {
+                        runCatching {
+                            ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u.apk))
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(s.updateTitle(u.version), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(s.updateText, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         }
         items(VideoKind.entries) { k -> KindCard(k, s) { onKind(k) } }
@@ -78,6 +101,9 @@ fun LibraryScreen(vm: StudioViewModel, onOpen: (Project) -> Unit) {
     val projects by vm.projects.collectAsStateWithLifecycle()
     val jobs by RenderQueue.jobs.collectAsStateWithLifecycle()
     LaunchedEffect(jobs) { vm.refresh() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var update by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<com.offlineshorts.studio.data.Updates.Latest?>(null) }
+    LaunchedEffect(Unit) { update = com.offlineshorts.studio.data.Updates.check() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text(s.tabLibrary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))

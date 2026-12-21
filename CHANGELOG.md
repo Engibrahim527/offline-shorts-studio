@@ -1,5 +1,11 @@
 # سجل التحديثات · Changelog
 
+## 1.4.0
+- إشعار «تحديث جديد متاح» في الشاشة الرئيسية مع زر تحميل مباشر.
+- "Update available" card on the home screen with a direct download.
+- مفتاح توقيع ثابت: كل إصدار جديد يُثبَّت فوق القديم بدون حذف التطبيق.
+- Fixed signing key: each new build installs over the previous one.
+
 ## 1.3.1
 - اختيار النمط البصري صار في شاشة «فيديو جديد» مباشرة، وأُعيدت تسمية «النمط» القديم إلى «القالب» لتجنّب الخلط.
 - The visual style picker is now on the "New video" screen too; the old "Style" option is renamed "Template".

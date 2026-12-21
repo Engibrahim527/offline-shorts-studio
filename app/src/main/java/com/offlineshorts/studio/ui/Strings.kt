@@ -112,6 +112,8 @@ class Strings(val lang: String) {
         "أصوات بشرية بجودة استوديو. أنشئ مفتاح API من موقع الخدمة والصقه هنا؛ يُحفظ مشفّرًا على جهازك فقط. إذا انقطع الإنترنت يُستخدم صوت الهاتف تلقائيًا.",
         "Human-like studio voices. Create an API key on the service's website and paste it here; it's stored encrypted on this phone only. Without internet the phone voice is used automatically.",
     )
+    fun updateTitle(v: String) = t("⬆️ تحديث جديد متاح: $v", "⬆️ Update available: $v")
+    val updateText = t("اضغط لتحميل الإصدار الجديد ثم افتح الملف لتثبيته فوق الحالي.", "Tap to download the new version, then open the file to install it over this one.")
     val lookTitle = t("🎨 النمط البصري (اسحب ← لرؤية 12 نمطًا)", "🎨 Visual style (swipe to see all 12)")
     val lookDefault = t("النمط البصري للفيديوهات الجديدة", "Visual style for new videos")
     val voiceoverTitle = t("تعليق صوتي جاهز (استيراد ملف)", "Ready voice-over (import a file)")
