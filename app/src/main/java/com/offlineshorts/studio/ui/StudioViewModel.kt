@@ -36,7 +36,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             ?.also { j -> j.put("lang", "en"); if (handle != null) j.put("handle", handle) else j.remove("handle") }
             ?: Catalog.generate(kind, clean, lang, option, 0, handle, voice)
         val title = titleOf(kind, clean, lang, script)
-        val p = Project(kind = kind, title = title, topic = clean, lang = lang, option = option, script = script.toString(), voice = voice)
+        val p = Project(kind = kind, title = title, topic = clean, lang = lang, option = option, script = script.toString(), voice = voice, look = settings.state.value.look)
         store.save(p)
         refresh()
         return p
@@ -67,7 +67,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val kind = Project.detectKind(j) ?: return null
         val l = j.optString("lang").ifBlank { lang }
         val title = j.optString("title").ifBlank { Strings.of(l).kindName(kind) }
-        val p = Project(kind = kind, title = title, topic = "", lang = l, script = j.toString(), voice = voice)
+        val p = Project(kind = kind, title = title, topic = "", lang = l, script = j.toString(), voice = voice, look = settings.state.value.look)
         store.save(p)
         refresh()
         return p

@@ -94,6 +94,9 @@ fun SettingsScreen(vm: StudioViewModel) {
             }
         }
 
+        Picker(s.lookDefault, st.look, com.offlineshorts.studio.video.Look.entries.map { it.id },
+            { com.offlineshorts.studio.video.Look.of(it).label(s.lang) }) { v -> vm.settings.update { it.copy(look = v) } }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(s.voiceDefault, Modifier.weight(1f))
             Switch(st.voice, { v -> vm.settings.update { it.copy(voice = v) } })

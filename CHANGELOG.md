@@ -1,5 +1,13 @@
 # سجل التحديثات · Changelog
 
+## 1.3.0
+- 11 نمطًا بصريًا جديدًا تعمل مع الأنواع الثلاثة: سبّورة بيضاء، سبّورة طباشير، رسم بالرصاص، دفتر مدرسي، قصص مصورة، نيون ليلي، تلفاز قديم، بكسل أركيد، أبيض وأسود سينمائي، عنبري دافئ، مخطط هندسي.
+- 11 new visual styles for all three video types: whiteboard, chalkboard, pencil sketch, notebook, pop comic, neon night, retro TV, pixel arcade, film noir, amber glow, blueprint.
+- كل نمط يتكيّف تلقائيًا مع المشاهد الفاتحة والداكنة، مع حركة خطوط «مرسومة باليد» في أنماط الورق والسبّورة.
+- Styles adapt to light or dark scenes automatically; paper and board styles add a hand-drawn line boil.
+- اختر النمط من محرر الفيديو (مع معاينة فورية)، أو اجعله افتراضيًا من الإعدادات.
+- Pick the style in the editor (live preview) or set a default in Settings.
+
 ## 1.2.0
 - زر «استيراد ملف صوت» في محرر كل فيديو: ضع تعليقًا جاهزًا (MP3/M4A/WAV من أي موقع مثل NaturalReaders) بدل الصوت المولَّد؛ الموسيقى تنخفض تحته تلقائيًا، والحركة تُبطَّأ لتناسب صوتًا أطول.
 - "Import audio file" in the editor: use a ready voice-over (MP3/M4A/WAV from any website) instead of the generated voice; music ducks under it and the animation slows to fit a longer voice.

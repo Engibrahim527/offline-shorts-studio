@@ -129,7 +129,8 @@ class RenderService : Service() {
             val device = if (p.voice && imported == null) (speech ?: AndroidSpeech(this, s.preferredVoices(), s.cartoon).also { speech = it }) else null
             val cloud = if (device != null && s.engine != CloudEngine.DEVICE) CloudSpeech(this, app.settings.cloudConfig(s), device, s.cartoon) else null
             val base = Engines.prepare(p.kind, json, EngineOptions(p.lang, p.voice && imported == null), cloud ?: device)
-            val engine = if (imported != null && imported.isNotEmpty()) VoiceoverEngine(base, imported) else base
+            val voiced = if (imported != null && imported.isNotEmpty()) VoiceoverEngine(base, imported) else base
+            val engine = com.offlineshorts.studio.video.LookEngine.wrap(voiced, com.offlineshorts.studio.video.Look.of(p.look))
             voiceWarning = cloud?.lastError?.let { app.strings().cloudFellBack(it) }
             RenderQueue.set(RenderJob(id, Phase.ENCODING, 0f))
             var last = -1

@@ -43,12 +43,43 @@ class FrameRenderer(private val engine: VideoEngine, val width: Int, val height:
     private val sx = width.toFloat() / STAGE_W
     private val sy = height.toFloat() / STAGE_H
 
+    private val look = (engine as? LookEngine)?.look ?: Look.CLASSIC
+    private val painter = if (look == Look.CLASSIC) null else LookPainter(look, width, height).also { it.lastTarget = bitmap }
+    private val src: Bitmap? = if (painter != null) Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888) else null
+    private val srcCanvas = src?.let { Canvas(it) }
+
+    init {
+        // Measure whether the video is mostly dark or light, so styles can adapt (paper vs. board).
+        if (painter != null) {
+            val probe = Bitmap.createBitmap(54, 96, Bitmap.Config.ARGB_8888)
+            val pc = Canvas(probe)
+            var sum = 0.0
+            val times = listOf(0.15, 0.4, 0.65, 0.9)
+            for (f in times) {
+                pc.drawColor(Color.BLACK)
+                val s = pc.save()
+                pc.scale(54f / STAGE_W, 96f / STAGE_H)
+                runCatching { engine.draw(pc, engine.duration * f) }
+                pc.restoreToCount(s)
+                val px = IntArray(54 * 96)
+                probe.getPixels(px, 0, 54, 0, 0, 54, 96)
+                for (c in px) sum += (0.2126 * ((c shr 16) and 255) + 0.7152 * ((c shr 8) and 255) + 0.0722 * (c and 255)) / 255.0
+            }
+            painter.darkScene = sum / (times.size * 54 * 96) < 0.42
+        }
+    }
+
     fun render(t: Double): Bitmap {
-        canvas.drawColor(Color.BLACK)
-        val save = canvas.save()
-        canvas.scale(sx, sy)
-        engine.draw(canvas, t)
-        canvas.restoreToCount(save)
+        val c = srcCanvas ?: canvas
+        c.drawColor(Color.BLACK)
+        val save = c.save()
+        c.scale(sx, sy)
+        engine.draw(c, t)
+        c.restoreToCount(save)
+        if (painter != null && src != null) {
+            canvas.drawColor(Color.WHITE)
+            painter.apply(src, canvas, t)
+        }
         return bitmap
     }
 }

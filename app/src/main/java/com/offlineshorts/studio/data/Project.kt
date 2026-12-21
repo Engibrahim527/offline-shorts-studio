@@ -17,6 +17,8 @@ data class Project(
     val variant: Int = 0,
     val script: String,
     val voice: Boolean = true,
+    /** Visual style id (see Look). */
+    val look: String = "classic",
     val created: Long = System.currentTimeMillis(),
     val updated: Long = System.currentTimeMillis(),
     val duration: Double = 0.0,
@@ -26,14 +28,14 @@ data class Project(
 
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("kind", kind.id).put("title", title).put("topic", topic).put("lang", lang)
-        .put("option", option).put("variant", variant).put("script", JSONObject(script)).put("voice", voice)
+        .put("option", option).put("variant", variant).put("script", JSONObject(script)).put("voice", voice).put("look", look)
         .put("created", created).put("updated", updated).put("duration", duration).put("renderedAt", renderedAt)
 
     companion object {
         fun fromJson(o: JSONObject) = Project(
             id = o.getString("id"), kind = VideoKind.of(o.getString("kind")), title = o.optString("title"),
             topic = o.optString("topic"), lang = o.optString("lang", "ar"), option = o.optString("option", "auto"),
-            variant = o.optInt("variant"), script = o.getJSONObject("script").toString(), voice = o.optBoolean("voice", true),
+            variant = o.optInt("variant"), script = o.getJSONObject("script").toString(), voice = o.optBoolean("voice", true), look = o.optString("look", "classic"),
             created = o.optLong("created"), updated = o.optLong("updated"), duration = o.optDouble("duration", 0.0),
             renderedAt = o.optLong("renderedAt"),
         )

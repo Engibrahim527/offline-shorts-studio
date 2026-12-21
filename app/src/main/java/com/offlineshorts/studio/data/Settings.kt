@@ -26,6 +26,8 @@ data class AppSettings(
     val voiceAr: String = "",
     val voiceEn: String = "",
     /** Online voice service ("device" = the phone's own voice). */
+    /** Visual style for new videos. */
+    val look: String = "classic",
     val cloud: String = CloudEngine.ELEVENLABS.id,
     val cloudModel: String = CloudApi.ELEVEN_MODELS.first(),
     val azureRegion: String = "",
@@ -59,6 +61,7 @@ class SettingsStore(context: Context) {
         cartoon = prefs.getBoolean("cartoon", false),
         voiceAr = prefs.getString("voiceAr", "")!!,
         voiceEn = prefs.getString("voiceEn", "")!!,
+        look = prefs.getString("look", "classic")!!,
         cloud = prefs.getString("cloud", CloudEngine.ELEVENLABS.id)!!,
         cloudModel = prefs.getString("cloudModel", CloudApi.ELEVEN_MODELS.first())!!,
         azureRegion = prefs.getString("azureRegion", "")!!,
@@ -79,7 +82,7 @@ class SettingsStore(context: Context) {
         prefs.edit().putString("uiLang", s.uiLang).putString("contentLang", s.contentLang).putString("handle", s.handle)
             .putString("quality", s.quality.name).putBoolean("voice", s.voice)
             .putBoolean("cartoon", s.cartoon).putString("voiceAr", s.voiceAr).putString("voiceEn", s.voiceEn)
-            .putString("cloud", s.cloud).putString("cloudModel", s.cloudModel).putString("azureRegion", s.azureRegion)
+            .putString("look", s.look).putString("cloud", s.cloud).putString("cloudModel", s.cloudModel).putString("azureRegion", s.azureRegion)
             .putString("cloudVoices", JSONObject(s.cloudVoices).toString()).apply()
         _state.value = s
     }

@@ -14,6 +14,9 @@
 
 ## ✨ المزايا
 - **يُصنع على الهاتف**: السكربت والرسم والموسيقى والترميز كلها على الهاتف بدون إنترنت.
+- **11 نمطًا بصريًا**: سبّورة بيضاء، طباشير، رصاص، دفتر، قصص مصورة، نيون، تلفاز قديم، بكسل، نوار، عنبري، مخطط هندسي.
+
+  ![الأنماط](docs/styles-comedy.png)
 - **صوت احترافي (أونلاين)**: ElevenLabs أو Google Cloud أو Azure بمفتاحك الخاص (يُحفظ مشفّرًا على الجهاز)، وصوت الهاتف احتياطي تلقائي.
 - **أي موضوع تكتبه** (عربي أو إنجليزي): مولّد سكربت محلي يختار القالب والمكان والشخصيات والمؤثرات حسب كلمات الموضوع، و«نسخة أخرى» تعطيك سكربتًا مختلفًا لنفس الموضوع.
 - **مواضيع جاهزة**: 16 فكرة كوميدية، 24 فكرة مالية من بنك الأفكار، 8 دروس ركن، بالإضافة إلى الأمثلة الأصلية للمهارات.
@@ -54,6 +57,7 @@
 A native Android app (Kotlin, Jetpack Compose) that makes ready-to-post vertical shorts **fully offline**, in three formats ported from three video skills: **stickman comedy skits**, **money-mindset stickman stories**, and **top-down parking tutorials**.
 
 - Script, drawing, music/SFX (synthesized from math) and H.264/AAC encoding (MediaCodec + MediaMuxer) all run on the phone.
+- **11 visual styles** on top of every video type (whiteboard, chalkboard, pencil, notebook, comic, neon, retro TV, pixel, noir, amber, blueprint), inspired by Stickman Studio and Stickman Video Director (MIT).
 - **Studio voices (online, optional):** ElevenLabs, Google Cloud TTS or Azure Speech with your own API key (encrypted with Android Keystore); the phone's offline TTS is the automatic fallback. Only the voice-over text is sent to the chosen service.
 - **Any topic** in Arabic or English → an offline rule-based script writer picks premise, scene, cast, props, shots and SFX; "Another version" re-rolls it. Plus built-in topic banks and the original skill examples.
 - **Editor** with a live silent preview (play + scrub), structured editing per type, raw JSON, and import of skill-format JSON files.

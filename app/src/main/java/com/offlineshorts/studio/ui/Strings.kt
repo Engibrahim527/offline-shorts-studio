@@ -112,6 +112,8 @@ class Strings(val lang: String) {
         "أصوات بشرية بجودة استوديو. أنشئ مفتاح API من موقع الخدمة والصقه هنا؛ يُحفظ مشفّرًا على جهازك فقط. إذا انقطع الإنترنت يُستخدم صوت الهاتف تلقائيًا.",
         "Human-like studio voices. Create an API key on the service's website and paste it here; it's stored encrypted on this phone only. Without internet the phone voice is used automatically.",
     )
+    val lookTitle = t("النمط البصري", "Visual style")
+    val lookDefault = t("النمط البصري للفيديوهات الجديدة", "Visual style for new videos")
     val voiceoverTitle = t("تعليق صوتي جاهز (استيراد ملف)", "Ready voice-over (import a file)")
     val voiceoverTip = t(
         "ولّد الصوت من أي موقع (مثل NaturalReaders) وحمّله MP3، ثم استورده هنا ليوضع على الفيديو بدل الصوت المولَّد. تأكد أن خطتك في الموقع تسمح بالنشر.",

@@ -50,7 +50,7 @@ import org.json.JSONObject
  * Re-prepares (debounced) whenever the script changes.
  */
 @Composable
-fun PreviewPlayer(kind: VideoKind, script: String, lang: String, modifier: Modifier = Modifier) {
+fun PreviewPlayer(kind: VideoKind, script: String, lang: String, modifier: Modifier = Modifier, look: com.offlineshorts.studio.video.Look = com.offlineshorts.studio.video.Look.CLASSIC) {
     val s = LocalStrings.current
     var renderer by remember { mutableStateOf<FrameRenderer?>(null) }
     var duration by remember { mutableDoubleStateOf(1.0) }
@@ -67,12 +67,12 @@ fun PreviewPlayer(kind: VideoKind, script: String, lang: String, modifier: Modif
         }
     }
 
-    LaunchedEffect(script, lang) {
+    LaunchedEffect(script, lang, look) {
         delay(350)
         val r = withContext(Dispatchers.Default) {
             runCatching {
                 val eng = Engines.prepare(kind, JSONObject(script), EngineOptions(lang, voice = false), null)
-                FrameRenderer(eng, 360, 640) to eng.duration
+                FrameRenderer(com.offlineshorts.studio.video.LookEngine.wrap(eng, look), 360, 640) to eng.duration
             }
         }
         r.onSuccess { (fr, d) ->

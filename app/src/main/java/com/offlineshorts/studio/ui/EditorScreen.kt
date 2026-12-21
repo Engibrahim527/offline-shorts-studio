@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -98,7 +100,8 @@ fun EditorScreen(vm: StudioViewModel, id: String, onBack: () -> Unit, onRender: 
             IconButton(onClick = { askDelete = true }) { Icon(Icons.Filled.Delete, s.delete) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PreviewPlayer(p.kind, script, p.lang, Modifier.fillMaxWidth(0.72f).align(Alignment.CenterHorizontally))
+            PreviewPlayer(p.kind, script, p.lang, Modifier.fillMaxWidth(0.72f).align(Alignment.CenterHorizontally), com.offlineshorts.studio.video.Look.of(p.look))
+            LookPicker(p.look) { v -> project = vm.save(p.copy(script = script, look = v)) }
             OutlinedTextField(p.title, { project = p.copy(title = it) }, label = { Text(s.title) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (p.topic.isNotBlank()) OutlinedButton(onClick = {
@@ -309,3 +312,29 @@ private fun audioSeconds(f: java.io.File): Double? = runCatching {
         ex.release()
     }
 }.getOrNull()
+
+/** Horizontal row of visual styles with a colour swatch each. */
+@Composable
+fun LookPicker(value: String, onPick: (String) -> Unit) {
+    val s = LocalStrings.current
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(s.lookTitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (l in com.offlineshorts.studio.video.Look.entries) {
+                androidx.compose.material3.FilterChip(
+                    selected = l.id == value, onClick = { onPick(l.id) },
+                    label = { Text(l.label(s.lang)) },
+                    leadingIcon = {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.height(14.dp).width(14.dp)
+                                .androidx_bg(androidx.compose.ui.graphics.Color(l.swatch)),
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+private fun Modifier.androidx_bg(c: androidx.compose.ui.graphics.Color) =
+    this.then(Modifier.background(c, androidx.compose.foundation.shape.CircleShape).border(1.dp, androidx.compose.ui.graphics.Color(0x33000000), androidx.compose.foundation.shape.CircleShape))

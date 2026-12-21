@@ -104,7 +104,7 @@ fun VideoScreen(vm: StudioViewModel, id: String, onBack: () -> Unit, onEdit: () 
                 Text(phaseText(job) ?: "", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
                 if (job.phase == Phase.ENCODING) LinearProgressIndicator(progress = { job.progress }, Modifier.fillMaxWidth())
                 else LinearProgressIndicator(Modifier.fillMaxWidth())
-                PreviewPlayer(project.kind, project.script, project.lang, Modifier.fillMaxWidth(0.7f).align(Alignment.CenterHorizontally))
+                PreviewPlayer(project.kind, project.script, project.lang, Modifier.fillMaxWidth(0.7f).align(Alignment.CenterHorizontally), com.offlineshorts.studio.video.Look.of(project.look))
                 OutlinedButton(onClick = { RenderQueue.cancel(ctx, id) }) { Icon(Icons.Filled.Stop, null); Text(" " + s.stop) }
             } else {
                 if (job?.phase == Phase.FAILED) Text("${s.failed}: ${job.error}", color = MaterialTheme.colorScheme.error)
