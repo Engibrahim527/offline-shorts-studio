@@ -13,3 +13,6 @@
 !debug.keystore
 /test-output/
 .kotlin/
+
+# Fixed sideload signing key (intentionally public, see app/build.gradle.kts)
+!app/signing/sideload.jks
