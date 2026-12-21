@@ -1,5 +1,9 @@
 # سجل التحديثات · Changelog
 
+## 1.4.1
+- إصلاح: الكتابة والخطوط كانت تظهر مقصوصة أفقيًا في أنماط السبّورة والورق والرصاص والدفتر.
+- Fix: text and lines looked sliced horizontally in the whiteboard, chalkboard, pencil and notebook styles.
+
 ## 1.4.0
 - إشعار «تحديث جديد متاح» في الشاشة الرئيسية مع زر تحميل مباشر.
 - "Update available" card on the home screen with a direct download.

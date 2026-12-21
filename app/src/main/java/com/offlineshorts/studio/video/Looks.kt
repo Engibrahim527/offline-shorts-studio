@@ -160,24 +160,24 @@ class LookPainter(private val look: Look, private val w: Int, private val h: Int
         paint.colorFilter = null
     }
 
-    /** Hand-drawn "line boil": the picture is redrawn in bands with a small wavy offset that changes 8 times a second. */
+    /**
+     * Hand-drawn "line boil": the whole picture shifts and tilts by a hair 8 times a second, like redrawn
+     * animation frames. Drawn in one piece, so text and lines are never sliced.
+     */
     private fun boil(src: Bitmap, dst: Canvas, t: Double, m: ColorMatrix, mode: PorterDuff.Mode? = null) {
         paint.colorFilter = ColorMatrixColorFilter(m)
         if (mode != null) paint.xfermode = PorterDuffXfermode(mode)
         val step = floor(t * 8)
-        val band = max(4, (12 * px).toInt())
-        val amp = 1.6f * px
-        var y = 0
-        val s = Rect()
-        val d = RectF()
-        while (y < h) {
-            val dx = amp * sin(y * 0.021 + step * 2.1).toFloat()
-            val dy = amp * 0.6f * sin(y * 0.013 + step * 1.3).toFloat()
-            s.set(0, y, w, minOf(h, y + band))
-            d.set(dx, y + dy, w + dx, minOf(h, y + band) + dy)
-            dst.drawBitmap(src, s, d, paint)
-            y += band
-        }
+        val amp = 1.5f * px
+        val dx = amp * sin(step * 2.1).toFloat()
+        val dy = amp * sin(step * 1.3 + 1.0).toFloat()
+        val deg = 0.12f * sin(step * 1.7 + 2.0).toFloat()
+        val mx = Matrix()
+        // Slightly enlarged so the shifted picture never shows an empty edge.
+        mx.setScale(1.006f, 1.006f, w / 2f, h / 2f)
+        mx.postRotate(deg, w / 2f, h / 2f)
+        mx.postTranslate(dx, dy)
+        dst.drawBitmap(src, mx, paint)
         reset(paint)
     }
 
