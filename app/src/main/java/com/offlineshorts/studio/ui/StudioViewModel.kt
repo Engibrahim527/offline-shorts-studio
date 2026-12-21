@@ -28,7 +28,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun project(id: String): Project? = store.get(id)
 
     /** Writes a script for the topic (or loads the bundled example for a built-in idea) and saves a new project. */
-    fun create(kind: VideoKind, topic: String, lang: String, option: String, voice: Boolean, idea: Idea? = null): Project {
+    fun create(kind: VideoKind, topic: String, lang: String, option: String, voice: Boolean, idea: Idea? = null, look: String = settings.state.value.look): Project {
         val handle = settings.state.value.handle.ifBlank { null }
         val clean = topic.trim()
         val script = idea?.example?.takeIf { lang == "en" && idea.topic(lang) == clean && (option == "auto" || option == idea.preset) }
@@ -36,7 +36,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             ?.also { j -> j.put("lang", "en"); if (handle != null) j.put("handle", handle) else j.remove("handle") }
             ?: Catalog.generate(kind, clean, lang, option, 0, handle, voice)
         val title = titleOf(kind, clean, lang, script)
-        val p = Project(kind = kind, title = title, topic = clean, lang = lang, option = option, script = script.toString(), voice = voice, look = settings.state.value.look)
+        val p = Project(kind = kind, title = title, topic = clean, lang = lang, option = option, script = script.toString(), voice = voice, look = look)
         store.save(p)
         refresh()
         return p

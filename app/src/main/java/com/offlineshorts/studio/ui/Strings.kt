@@ -37,7 +37,7 @@ class Strings(val lang: String) {
     val arabic = "العربية"
     val english = "English"
     val voice = t("تعليق صوتي", "Voice-over")
-    val style = t("النمط", "Style")
+    val style = t("القالب", "Template")
     val auto = t("تلقائي", "Auto")
 
     fun optionName(k: VideoKind, o: String) = if (k == VideoKind.MONEY && o == "plain") t("درس لشخص واحد", "One-person lesson") else when (o) {
@@ -112,7 +112,7 @@ class Strings(val lang: String) {
         "أصوات بشرية بجودة استوديو. أنشئ مفتاح API من موقع الخدمة والصقه هنا؛ يُحفظ مشفّرًا على جهازك فقط. إذا انقطع الإنترنت يُستخدم صوت الهاتف تلقائيًا.",
         "Human-like studio voices. Create an API key on the service's website and paste it here; it's stored encrypted on this phone only. Without internet the phone voice is used automatically.",
     )
-    val lookTitle = t("النمط البصري", "Visual style")
+    val lookTitle = t("🎨 النمط البصري (اسحب ← لرؤية 12 نمطًا)", "🎨 Visual style (swipe to see all 12)")
     val lookDefault = t("النمط البصري للفيديوهات الجديدة", "Visual style for new videos")
     val voiceoverTitle = t("تعليق صوتي جاهز (استيراد ملف)", "Ready voice-over (import a file)")
     val voiceoverTip = t(

@@ -56,6 +56,7 @@ fun NewScreen(vm: StudioViewModel, kind: VideoKind, onBack: () -> Unit, onCreate
     var lang by rememberSaveable { mutableStateOf(settings.contentLang) }
     var option by rememberSaveable { mutableStateOf("auto") }
     var voice by rememberSaveable { mutableStateOf(settings.voice) }
+    var look by rememberSaveable { mutableStateOf(settings.look) }
     var idea by androidx.compose.runtime.remember { mutableStateOf<Idea?>(null) }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -104,6 +105,7 @@ fun NewScreen(vm: StudioViewModel, kind: VideoKind, onBack: () -> Unit, onCreate
                 }
             }
             Picker(s.style, option, Catalog.options(kind), { s.optionName(kind, it) }) { option = it }
+            LookPicker(look) { look = it }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(s.voice, Modifier.weight(1f))
                 Switch(checked = voice, onCheckedChange = { voice = it })
@@ -112,7 +114,7 @@ fun NewScreen(vm: StudioViewModel, kind: VideoKind, onBack: () -> Unit, onCreate
                 onClick = {
                     val t = topic.ifBlank { Catalog.random(kind).topic(lang).also { topic = it } }
                     val l = if (topic.isNotBlank() && idea == null) Topic.langOf(t, lang) else lang
-                    onCreated(vm.create(kind, t, l, option, voice, idea))
+                    onCreated(vm.create(kind, t, l, option, voice, idea, look))
                 },
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = kindColor(kind)),

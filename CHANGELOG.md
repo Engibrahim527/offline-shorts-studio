@@ -1,5 +1,9 @@
 # سجل التحديثات · Changelog
 
+## 1.3.1
+- اختيار النمط البصري صار في شاشة «فيديو جديد» مباشرة، وأُعيدت تسمية «النمط» القديم إلى «القالب» لتجنّب الخلط.
+- The visual style picker is now on the "New video" screen too; the old "Style" option is renamed "Template".
+
 ## 1.3.0
 - 11 نمطًا بصريًا جديدًا تعمل مع الأنواع الثلاثة: سبّورة بيضاء، سبّورة طباشير، رسم بالرصاص، دفتر مدرسي، قصص مصورة، نيون ليلي، تلفاز قديم، بكسل أركيد، أبيض وأسود سينمائي، عنبري دافئ، مخطط هندسي.
 - 11 new visual styles for all three video types: whiteboard, chalkboard, pencil sketch, notebook, pop comic, neon night, retro TV, pixel arcade, film noir, amber glow, blueprint.
