@@ -1,0 +1,26 @@
+{
+  "title": "الوطنية والمولدة",
+  "lang": "ar",
+  "scene": "home",
+  "props": [],
+  "handle": "@yourhandle",
+  "end_shot": "wide",
+  "tail": 1.4,
+  "cast": {
+    "umm": {
+      "outfit": "chef",
+      "voice": { "cartoon": 1.0, "speed": 0.95 }
+    },
+    "abbas": {
+      "outfit": "casual",
+      "shirt": "#3b7dd8",
+      "voice": { "cartoon": 1.25, "speed": 1.05 }
+    }
+  },
+  "lines": [
+    { "who": "abbas", "say": "يُمّه! *اجت الكهرباء!*", "face": "happy", "pose": "up", "shot": "wide", "mark": "sparkle", "sfx": "ding", "react": { "umm": { "face": "smug", "pose": "hips" } } },
+    { "who": "umm", "say": "لا تفرح هوايه… هاي *المولدة*.", "face": "smug", "pose": "hips", "shot": "close" },
+    { "who": "abbas", "say": "زين يُمّه، والوطنية *شلون* نعرفها؟", "face": "think", "pose": "think", "shot": "medium", "mark": "?", "react": "think" },
+    { "who": "umm", "say": "الوطنية يُمّه… نعرفها من *تنطفي*!", "face": "normal", "pose": "shrug", "shot": "close", "shake": true, "flash": true, "sfx": "boing", "after_sfx": "drum", "react": { "abbas": { "face": "shock", "pose": "facepalm", "mark": "sweat" } } }
+  ]
+}
