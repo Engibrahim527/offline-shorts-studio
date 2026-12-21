@@ -10,7 +10,7 @@ import java.net.URL
 /** Asks the project website which version is the newest (version.json is written by CI on every push). */
 object Updates {
     data class Latest(val version: String, val page: String) {
-        val apk get() = page + "app-release.apk"
+        val apk get() = page + "app-release.apk?v=$version"
     }
 
     suspend fun check(): Latest? = withContext(Dispatchers.IO) {

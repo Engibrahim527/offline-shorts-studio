@@ -83,6 +83,9 @@
   fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => {
     document.getElementById('ver').textContent =
       `الإصدار ${v.version} · بناء #${v.build} · ${v.date} · ${v.commit}`;
+    // A new link for every build, so the browser never hands back an older cached APK.
+    document.getElementById('dl').href = `app-release.apk?v=${v.version}-${v.build}`;
+    document.getElementById('dl').setAttribute('download', `ShortsStudio-${v.version}.apk`);
   }).catch(() => {});
 
   // Very small Markdown subset (## headings and - lists) for CHANGELOG.md.
