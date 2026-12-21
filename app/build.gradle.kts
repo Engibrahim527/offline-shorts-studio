@@ -30,7 +30,13 @@ android {
                 keyAlias = System.getenv("SIGNING_KEY_ALIAS")
                 keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
             } else {
-                initWith(getByName("debug"))
+                // A fixed key kept in the repo, so every CI build installs over the previous one
+                // (a fresh CI runner would otherwise sign each build with a new debug key).
+                // For store releases set the SIGNING_* secrets instead.
+                storeFile = file("signing/sideload.jks")
+                storePassword = "shortsstudio"
+                keyAlias = "sideload"
+                keyPassword = "shortsstudio"
             }
         }
     }
